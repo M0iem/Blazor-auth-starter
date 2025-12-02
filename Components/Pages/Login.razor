@@ -1,0 +1,139 @@
+﻿@page "/login"
+@using MyShop.Models
+@using MyShop.PanelService
+@inject AdminPanelService adminPanelService
+@inject NavigationManager navigation
+@using Blazored.SessionStorage
+@inject ISessionStorageService sessionStorage
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f4f4f9;
+        display: flex;
+        justify-content: center;
+        height: 100vh;
+        flex-direction: column;
+    }
+
+    /* Header */
+    header {
+        width: 100%;
+        background-color: #333;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+        header h1 {
+            margin: 0;
+        }
+
+    /* Container */
+    .container {
+        width: 100%;
+        max-width: 400px;
+        background-color: white;
+        padding: 30px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        margin-top: 50px;
+    }
+
+        /* Inputs + Buttons */
+        .container input,
+        .container button {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+    /* Button */
+    button {
+        background-color: #007bff;
+        color: white;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        button:disabled {
+            background-color: #ccc;
+        }
+
+    /* Alert */
+    .alert {
+        color: #721c24;
+        background-color: #f8d7da;
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 5px;
+        font-size: 14px;
+    }
+
+    /* Links */
+    a {
+        color: #007bff;
+    }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+</style>
+<div class="container">
+
+<h3>Login</h3>
+    <form @onsubmit="HandleLogin">
+        <label>Email :</label>
+        <input type="email" @bind="loginModel.EmailId" required />
+
+        <label>Password :</label>
+        <input type="password" @bind="loginModel.Password" required />
+
+        <button type="submit">Login</button>
+    </form>
+
+    @if(!string.IsNullOrEmpty(alertMessage))
+    {
+        <div class="alert alert-info">@alertMessage</div>
+    }
+
+    <p>You don't have an account <a href="/register">Register</a></p>
+</div>
+@code {
+    private LoginModel loginModel = new();
+    private string alertMessage;
+
+    public async Task HandleLogin()
+    {
+        var response = await adminPanelService.Login(loginModel);
+        if (response.Success)
+        {
+            var userResponse = response.Message.Split("|");
+            await sessionStorage.SetItemAsync("adminKey", userResponse[0]);
+            await sessionStorage.SetItemAsync("adminName", userResponse[1]);
+            await sessionStorage.SetItemAsync("adminEmail", userResponse[0]);
+            navigation.NavigateTo("/");
+            navigation.Refresh(forceReload: true);
+        }
+        else
+        {
+            alertMessage = response.Message;
+        }
+
+        navigation.NavigateTo("/");
+        alertMessage =response.Message;
+    }
+}

@@ -1,0 +1,189 @@
+﻿@inherits LayoutComponentBase
+@inject NavigationManager navigation
+@using Blazored.SessionStorage
+@inject ISessionStorageService sessionStorage
+
+<style>
+    body, .page {
+        margin: 0;
+        padding: 0;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        background: #f8f9fa;
+        color: #343a40;
+    }
+
+    /* Page wrapper */
+    .page {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #2d3748;
+        color: #fff;
+        padding: 10px 20px;
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Header logo + buttons */
+    .header-logo{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .header-buttons {
+        margin-left: auto; /* push buttons to the right */
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .nav-links a{
+        color: white;
+        text-decoration: none;
+        margin: 0 10px;
+        font-size: 14px;
+        transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+        color: #ffc107;
+    }
+
+    .logo {
+        height: 40px;
+        margin-right: 10px;
+    }
+
+    /* Buttons */
+    button {
+        padding: 8px 16px;
+        font-size: 14px;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        color: #fff;
+        transition: 0.3s;
+    }
+
+    .btn-primary {
+        background: #007bff;
+    }
+
+    .btn-danger {
+        background: #dc3545;
+    }
+
+    button:hover {
+        opacity: 0.85;
+    }
+
+    /* Main content */
+    main {
+        flex-grow: 1;
+        padding: 80px 20px 20px; /* 80px bach ykhlli espace l header */
+        background: #fff;
+    }
+
+    .content {
+        width: 100%;
+        box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+        border-radius: 8px;
+        padding: 20px;
+    }
+
+</style>
+<div class="page">
+  <header class="header">
+        <div class="header-logo">
+            <img src="favicon.png" alt="Logo" class="logo">
+            <span class="header-title">Shopping Cart</span>
+        </div>
+
+        I
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/about">About Us</a>
+            <a href="/contact">Contact</a>
+        </div>
+    
+
+        <div class="header-buttons">
+            @if (isLoggedIn)
+            {
+                <span>Welcome, @userName!</span>
+                <button @onclick="Logout" class="btn btn-danger">Logout</button>
+            }
+            else
+            {
+                <span>Please log in</span>
+                <button @onclick="NavigateToLogin" class="btn btn-primary">Login</button>
+                <button @onclick="NavigateToRegister" class="btn btn-danger">Register</button>
+            }
+          </div>
+        
+  </header>
+
+    <main>
+      
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+
+@code{
+    private bool isLoggedIn = false;
+    private string userName = string.Empty;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        var storedUsername = await sessionStorage.GetItemAsync<string>("adminName");
+    if (!string.IsNullOrEmpty(storedUsername))
+        {
+            isLoggedIn = true;
+            userName = storedUsername;
+        }
+        else
+        {
+            isLoggedIn = false;
+            userName = string.Empty;
+        }
+        StateHasChanged();
+    }
+
+
+    private async Task Logout()
+    {
+        await sessionStorage.ClearAsync();
+        isLoggedIn = false;
+        userName = string.Empty;
+        navigation.NavigateTo("/login"); 
+    }
+    private void NavigateToLogin()
+    {
+        navigation.NavigateTo("/login");
+    }
+    private void NavigateToRegister()
+    {
+        navigation.NavigateTo("/register");
+    }
+}

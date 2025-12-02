@@ -1,0 +1,167 @@
+﻿@page "/register"
+@using MyShop.Models
+@using MyShop.PanelService
+@inject AdminPanelService adminPanelService
+
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f4f4f9;
+        display: flex;
+        justify-content: center;
+        height: 100vh;
+        flex-direction: column;
+    }
+
+    /* Header */
+    header {
+        width: 100%;
+        background-color: #333;
+        color: white;
+        padding: 15px;
+        text-align: center;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+    }
+
+        header h1 {
+            margin: 0;
+        }
+
+    /* Container */
+    .container {
+        width: 100%;
+        max-width: 400px;
+        background-color: white;
+        padding: 30px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+        margin-top: 50px;
+    }
+
+    /* Labels */
+    label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #444;
+    }
+
+    /* Inputs */
+    input {
+        width: 100%;
+        padding: 10px 12px;
+        margin-bottom: 16px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 15px;
+        transition: border 0.3s;
+    }
+
+        input:focus {
+            border-color: #007bff;
+            outline: none;
+        }
+
+    /* Button */
+    button {
+        width: 100%;
+        padding: 12px;
+        background: #007bff;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        color: #fff;
+        cursor: pointer;
+        transition: background 0.3s ease;
+    }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        button:disabled {
+            background: #aaa;
+            cursor: not-allowed;
+        }
+
+    /* Alert message */
+    .alert {
+        margin-top: 15px;
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 14px;
+        text-align: center;
+    }
+
+    .alert-info {
+        background: #e7f3ff;
+        color: #084298;
+        border: 1px solid #b6d4fe;
+    }
+
+    /* Bottom text */
+    p {
+        margin-top: 15px;
+        font-size: 14px;
+        text-align: center;
+        color: #555;
+    }
+
+        p a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+            p a:hover {
+                text-decoration: underline;
+            }
+
+</style>
+
+<div class="container">
+    <h3>Registration</h3>
+
+    <form @onsubmit="HandleRegistration">
+    
+        <label>Name :</label>
+        <input type="text" @bind="registrationModel.Name" required />
+        
+        <label>Email :</label>
+        <input type="email" @bind="registrationModel.Email" required />
+
+        <label>Password :</label>
+        <input type="password" @bind="registrationModel.Password" required />
+
+        <button type="submit">Register</button>
+
+        @if(!string.IsNullOrEmpty(alertMessage))
+        {
+            <div class="alert alert-info">@alertMessage</div>
+        }
+
+        <p> Already have an account <a href="/login">Login</a> </p>
+
+    </form>
+
+</div>
+@code {
+    private RegistrationModel registrationModel = new();
+    private string alertMessage;
+
+
+    private async Task HandleRegistration()
+    {
+        var registrationResponse = await adminPanelService.Register(registrationModel);
+
+     
+
+        alertMessage = registrationResponse.Message;
+    }
+
+}
